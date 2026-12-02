@@ -9,7 +9,8 @@
 
 export type Lang = "en" | "ar";
 export type Status = "live" | "building";
-export type ProjectId = "forge" | "fight" | "qgen" | "shop" | "todo";
+export type ProjectId =
+  "forge" | "zakkirni" | "pegasus" | "fight" | "qgen" | "shop";
 
 export const LINKS = {
   email: "hussenalherk@gmail.com",
@@ -20,8 +21,13 @@ export const LINKS = {
     "https://github.com/KIRAHERK/Forge/releases/latest/download/Forge.apk",
   forgeSite: "https://kiraherk.github.io/Forge/",
   forgeRepo: "https://github.com/KIRAHERK/Forge",
-  todoRepo: "https://github.com/KIRAHERK/Smart-To-Do",
-  todoRelease: "https://github.com/KIRAHERK/Smart-To-Do/releases/latest",
+  zakkirniSite: "https://kiraherk.github.io/Zakkirni/",
+  zakkirniRepo: "https://github.com/KIRAHERK/Zakkirni",
+  zakkirniRelease: "https://github.com/KIRAHERK/Zakkirni/releases/latest",
+  pegasusApk:
+    "https://github.com/KIRAHERK/Pegasus-Free-Online-Music-Player/releases/latest/download/Pegasus.apk",
+  pegasusSite: "https://kiraherk.github.io/Pegasus/",
+  pegasusRepo: "https://github.com/KIRAHERK/Pegasus-Free-Online-Music-Player",
   fightRepo: "https://github.com/KIRAHERK/fight-detection-mlstm",
   qgenRepo: "https://github.com/KIRAHERK/arabic-exam-question-generator",
 };
@@ -50,6 +56,13 @@ export type Project = {
   /** "amber" for work in progress, "neutral" for plain facts. Also colours the note. */
   flagTone?: "amber" | "neutral";
   note?: string;
+  /** App screenshots in public/work/, shown in a phone with tabs. */
+  screens?: Array<[file: string, label: string]>;
+  screensLabel?: string;
+  /** Screenshot height at 420 px wide. */
+  screenH?: number;
+  /** Two short facts for the app shelf. */
+  facts?: Stat[];
 };
 
 type Small = {
@@ -65,7 +78,8 @@ export type Ability = {
   title: string;
   text: string;
   proof: string;
-  project: ProjectId;
+  /** Id of the section or card that proves it. */
+  target: string;
   tools: string[];
 };
 
@@ -74,6 +88,7 @@ export type Content = {
   skip: string;
   nav: {
     abilities: string;
+    apps: string;
     work: string;
     about: string;
     skills: string;
@@ -100,6 +115,15 @@ export type Content = {
     seeProject: string;
     items: Ability[];
   };
+  apps: {
+    title: string;
+    intro: string;
+    details: string;
+    hide: string;
+    download: string;
+    website: string;
+    projects: Project[];
+  };
   work: {
     eyebrow: string;
     title: string;
@@ -112,8 +136,6 @@ export type Content = {
     more: Small[];
   };
   visuals: {
-    forgeScreens: Array<[file: string, label: string]>;
-    forgeScreensLabel: string;
     fightStepsTitle: string;
     fightSteps: string[];
     fightTitle: string;
@@ -128,8 +150,6 @@ export type Content = {
       llm: [string, string];
       out: [string, string];
     };
-    todoScreens: Array<[file: string, label: string]>;
-    todoScreensLabel: string;
     journey: {
       title: string;
       steps: Array<{ label: string; title: string; text: string; alt: string }>;
@@ -210,6 +230,7 @@ export const content: Record<Lang, Content> = {
     skip: "Skip to content",
     nav: {
       abilities: "What I do",
+      apps: "Apps",
       work: "Work",
       about: "About",
       skills: "Skills",
@@ -245,7 +266,7 @@ export const content: Record<Lang, Content> = {
     stats: [
       ["81%", "accuracy spotting fights on real CCTV"],
       ["3", "AI services I built for my senior project"],
-      ["2", "Android apps in Arabic and English"],
+      ["3", "Android apps released, each with a website"],
       ["23+", "textbooks indexed for offline search"],
     ],
     abilities: {
@@ -259,7 +280,7 @@ export const content: Record<Lang, Content> = {
           title: "Computer vision on real cameras",
           text: "Real-time fight detection on school CCTV: pose keypoints, how fast they move, and an mLSTM that decides from one second of video.",
           proof: "81% on real CCTV footage (SCVD)",
-          project: "fight",
+          target: "p-fight",
           tools: ["PyTorch", "YOLO26-pose", "OpenCV", "FastAPI"],
         },
         {
@@ -267,15 +288,15 @@ export const content: Record<Lang, Content> = {
           title: "Offline AI that reads Arabic",
           text: "Retrieval and a local Arabic language model on a school server with no internet, turning textbooks into graded exam questions.",
           proof: "23+ curriculum books indexed",
-          project: "qgen",
+          target: "p-qgen",
           tools: ["RAG", "Ollama", "Qdrant", "BM25"],
         },
         {
           icon: "android",
           title: "Android apps and their websites",
-          text: "Kotlin and Jetpack Compose apps in Arabic and English that update themselves from GitHub, and the websites that present them, like Forge's download page.",
-          proof: "Forge is released; Smart To-Do is in progress",
-          project: "forge",
+          text: "Kotlin and Jetpack Compose apps that update themselves from GitHub, each with its own website: a training app, an Arabic voice to-do list and a music player.",
+          proof: "Forge, Zakkirni and Pegasus are released",
+          target: "apps",
           tools: ["Kotlin", "Jetpack Compose", "Room", "CameraX"],
         },
         {
@@ -283,19 +304,19 @@ export const content: Record<Lang, Content> = {
           title: "Complete systems, end to end",
           text: "A web shop, an admin dashboard and a driver app that pass one order between them, live.",
           proof: "3 apps working as one system",
-          project: "shop",
+          target: "p-shop",
           tools: ["Next.js", "SQLite", "Capacitor", "Leaflet"],
         },
       ],
     },
-    work: {
-      eyebrow: "01 · Work",
-      title: "Selected work",
+    apps: {
+      title: "Android apps I've shipped",
       intro:
-        "From real-time vision on school cameras to a full shop-and-delivery system and Android apps with regular releases. Version numbers come straight from GitHub.",
-      released: "Released",
-      building: "In progress",
-      latest: "Latest",
+        "Three released apps, each with its own website. They update themselves from GitHub, and version numbers come straight from there.",
+      details: "Details",
+      hide: "Hide details",
+      download: "Download",
+      website: "Website",
       projects: [
         {
           id: "forge",
@@ -321,7 +342,112 @@ export const content: Record<Lang, Content> = {
           ],
           releaseRepo: "KIRAHERK/Forge",
           version: "v1.13.0",
+          screens: [
+            ["forge-today", "Today"],
+            ["forge-workout", "Workout"],
+            ["forge-fuel", "Fuel"],
+            ["forge-progress", "Progress"],
+            ["forge-habits", "Habits"],
+          ],
+          screensLabel: "Forge screens",
+          screenH: 933,
+          facts: [
+            ["85", "exercises"],
+            ["0", "accounts or ads"],
+          ],
         },
+        {
+          id: "zakkirni",
+          status: "live",
+          meta: "Android app · 2026",
+          title: "Zakkirni · ذكّرني",
+          tagline: "A to-do list you talk to, in Arabic",
+          text: "Formerly Smart To-Do. Made for a busy businessman who wrote his lists on paper and threw them away. He says what he must do in any Arabic dialect; Gemini files it with a category, reminder and repeat rule, and the app reads it back and saves only when he says yes. It asks how things went, keeps every change, and answers questions like “when did I last call Ahmed?” What he says offline is saved and added as soon as the internet is back.",
+          stats: [
+            ["9", "task statuses that match real life"],
+            ["3", "check-ins: morning, evening and weekly"],
+            ["1", "Gemini request per voice command"],
+          ],
+          tags: [
+            "Kotlin",
+            "Jetpack Compose",
+            "Gemini API",
+            "Room",
+            "Speech recognition",
+          ],
+          links: [
+            {
+              label: "Download for Android",
+              href: LINKS.zakkirniRelease,
+              kind: "download",
+            },
+            { label: "Website", href: LINKS.zakkirniSite, kind: "site" },
+            { label: "Code", href: LINKS.zakkirniRepo, kind: "code" },
+          ],
+          releaseRepo: "KIRAHERK/Zakkirni",
+          version: "v0.5.3",
+          screens: [
+            ["zakkirni-today", "Today"],
+            ["zakkirni-listening", "Talk"],
+            ["zakkirni-confirm", "Confirm"],
+            ["zakkirni-history", "History"],
+            ["zakkirni-assistant", "Assistant"],
+          ],
+          screensLabel: "Zakkirni screens",
+          screenH: 903,
+          facts: [
+            ["9", "task statuses"],
+            ["3", "daily and weekly check-ins"],
+          ],
+        },
+        {
+          id: "pegasus",
+          status: "live",
+          meta: "Android app · 2026",
+          title: "Pegasus",
+          tagline:
+            "A free music player with lyrics that light up as they're sung",
+          text: "Plays the songs on your phone and finds any song online. Lyrics light up word by word over the cover's own colours, and songs in other languages get an English translation under each line. Smart shuffle mixes in songs like yours, songs you played stay on the phone for offline listening, and every December it builds your year in music, worked out on the phone. Free, with no account and no ads.",
+          stats: [
+            ["1 GB", "of played songs kept for offline"],
+            ["0", "accounts or ads"],
+          ],
+          tags: ["Android", "Synced lyrics", "Offline cache"],
+          links: [
+            {
+              label: "Download for Android",
+              href: LINKS.pegasusApk,
+              kind: "download",
+            },
+            { label: "Website", href: LINKS.pegasusSite, kind: "site" },
+            { label: "Releases", href: LINKS.pegasusRepo, kind: "code" },
+          ],
+          releaseRepo: "KIRAHERK/Pegasus-Free-Online-Music-Player",
+          version: "v1.0.41",
+          screens: [
+            ["pegasus-lyrics", "Lyrics"],
+            ["pegasus-queue", "Smart shuffle"],
+            ["pegasus-recap", "Your year"],
+            ["pegasus-minutes", "Minutes"],
+          ],
+          screensLabel: "Pegasus screens",
+          screenH: 876,
+          facts: [
+            ["1 GB", "kept for offline"],
+            ["0", "accounts or ads"],
+          ],
+        },
+      ],
+    },
+    work: {
+      eyebrow: "01 · Work",
+      title: "Selected work",
+      intro:
+        "Real-time vision on school cameras, offline AI that reads Arabic, and a full shop-and-delivery system.",
+      released: "Released",
+      building: "In progress",
+      latest: "Latest",
+      projects: [
         {
           id: "fight",
           status: "live",
@@ -379,33 +505,6 @@ export const content: Record<Lang, Content> = {
           flagTone: "neutral",
           note: "I designed and built it on my own initiative for a Syrian olive-oil producer. It was never adopted, the brand is hidden for legal reasons, and the screens use demo data.",
         },
-        {
-          id: "todo",
-          status: "building",
-          meta: "Android app · 2026",
-          title: "Smart To-Do",
-          tagline: "A to-do list you talk to in Arabic",
-          text: "Built for a busy businessman who kept his lists on paper. He presses one button and speaks in any Arabic dialect. Gemini turns it into a task with a category, reminder and repeat rule, and the app reads it back before saving. Every change is kept, so he can ask things like “when did I last call Ahmed?”",
-          stats: [],
-          tags: [
-            "Kotlin",
-            "Jetpack Compose",
-            "Gemini API",
-            "Room",
-            "Speech recognition",
-          ],
-          links: [
-            {
-              label: "Latest release",
-              href: LINKS.todoRelease,
-              kind: "download",
-            },
-            { label: "Code", href: LINKS.todoRepo, kind: "code" },
-          ],
-          releaseRepo: "KIRAHERK/Smart-To-Do",
-          version: "v0.2.4",
-          note: "Still in development: features and screens are changing.",
-        },
       ],
       moreTitle: "More projects",
       more: [
@@ -430,14 +529,6 @@ export const content: Record<Lang, Content> = {
       ],
     },
     visuals: {
-      forgeScreens: [
-        ["forge-today", "Today"],
-        ["forge-workout", "Workout"],
-        ["forge-fuel", "Fuel"],
-        ["forge-progress", "Progress"],
-        ["forge-habits", "Habits"],
-      ],
-      forgeScreensLabel: "Forge screens",
       fightStepsTitle: "How it decides",
       fightSteps: [
         "Camera frame",
@@ -462,13 +553,6 @@ export const content: Record<Lang, Content> = {
         llm: ["Local LLM", "command-r7b-arabic"],
         out: ["Word exam", ".docx + answer key"],
       },
-      todoScreens: [
-        ["todo-today", "Today"],
-        ["todo-listening", "Listening"],
-        ["todo-confirm", "Confirm"],
-        ["todo-task", "Task"],
-      ],
-      todoScreensLabel: "Smart To-Do screens",
       journey: {
         title: "One order, through all three apps",
         steps: [
@@ -542,7 +626,11 @@ export const content: Record<Lang, Content> = {
           "Shipped Forge",
           "An Android app in Arabic and English that updates itself.",
         ],
-        ["Now", "Building Smart To-Do", "A voice-first to-do app in Arabic."],
+        [
+          "2026",
+          "Shipped Zakkirni and Pegasus",
+          "A voice-first Arabic to-do app and a free music player with live lyrics.",
+        ],
         [
           "Now",
           "Writing a research paper",
@@ -582,6 +670,7 @@ export const content: Record<Lang, Content> = {
     skip: "انتقل إلى المحتوى",
     nav: {
       abilities: "ما أقدّمه",
+      apps: "التطبيقات",
       work: "الأعمال",
       about: "نبذة",
       skills: "المهارات",
@@ -617,7 +706,7 @@ export const content: Record<Lang, Content> = {
     stats: [
       ["81%", "دقة كشف الشجار في تسجيلات كاميرات حقيقية"],
       ["3", "خدمات ذكاء اصطناعي بنيتها لمشروع التخرج"],
-      ["2", "تطبيقا أندرويد بالعربية والإنجليزية"],
+      ["3", "تطبيقات أندرويد منشورة، لكل منها موقع"],
       ["23+", "كتاباً مدرسياً مفهرساً للبحث دون إنترنت"],
     ],
     abilities: {
@@ -631,7 +720,7 @@ export const content: Record<Lang, Content> = {
           title: "رؤية حاسوبية على كاميرات حقيقية",
           text: "كشف الشجار لحظياً من كاميرات المراقبة في المدارس: نقاط الجسم المفصلية وسرعة حركتها، ونموذج mLSTM يقرّر من ثانية واحدة من الفيديو.",
           proof: "دقة 81% على تسجيلات كاميرات حقيقية (SCVD)",
-          project: "fight",
+          target: "p-fight",
           tools: ["PyTorch", "YOLO26-pose", "OpenCV", "FastAPI"],
         },
         {
@@ -639,15 +728,15 @@ export const content: Record<Lang, Content> = {
           title: "ذكاء اصطناعي يقرأ العربية دون إنترنت",
           text: "بحث واسترجاع ونموذج لغوي عربي محلي على خادم مدرسة دون إنترنت، يحوّل الكتب المدرسية إلى أسئلة امتحان مصنّفة.",
           proof: "أكثر من 23 كتاباً مدرسياً مفهرساً",
-          project: "qgen",
+          target: "p-qgen",
           tools: ["RAG", "Ollama", "Qdrant", "BM25"],
         },
         {
           icon: "android",
           title: "تطبيقات أندرويد ومواقعها",
-          text: "تطبيقات بلغة Kotlin وJetpack Compose بالعربية والإنجليزية تحدّث نفسها من GitHub، مع مواقع ويب تعرّف بها، مثل صفحة تحميل Forge.",
-          proof: "Forge منشور، ومهامي الذكية قيد التطوير",
-          project: "forge",
+          text: "تطبيقات بلغة Kotlin وJetpack Compose تحدّث نفسها من GitHub، ولكل منها موقعه: تطبيق تمارين، وقائمة مهام صوتية بالعربية، ومشغّل موسيقى.",
+          proof: "Forge وذكّرني وPegasus منشورة",
+          target: "apps",
           tools: ["Kotlin", "Jetpack Compose", "Room", "CameraX"],
         },
         {
@@ -655,19 +744,19 @@ export const content: Record<Lang, Content> = {
           title: "أنظمة كاملة من البداية إلى النهاية",
           text: "متجر إلكتروني ولوحة إدارة وتطبيق مندوب تتناقل الطلب الواحد فيما بينها مباشرة.",
           proof: "ثلاثة تطبيقات تعمل كنظام واحد",
-          project: "shop",
+          target: "p-shop",
           tools: ["Next.js", "SQLite", "Capacitor", "Leaflet"],
         },
       ],
     },
-    work: {
-      eyebrow: "01 · الأعمال",
-      title: "أبرز الأعمال",
+    apps: {
+      title: "تطبيقات أندرويد أطلقتها",
       intro:
-        "من الرؤية الحاسوبية اللحظية في كاميرات المدارس إلى نظام كامل للبيع والتوصيل وتطبيقات أندرويد بإصدارات منتظمة. أرقام الإصدارات تُجلب مباشرة من GitHub.",
-      released: "منشور",
-      building: "قيد التطوير",
-      latest: "آخر إصدار",
+        "ثلاثة تطبيقات منشورة، لكل منها موقعه. تحدّث نفسها من GitHub، وأرقام الإصدارات تُجلب من هناك مباشرة.",
+      details: "التفاصيل",
+      hide: "إخفاء التفاصيل",
+      download: "تحميل",
+      website: "الموقع",
       projects: [
         {
           id: "forge",
@@ -689,7 +778,111 @@ export const content: Record<Lang, Content> = {
           ],
           releaseRepo: "KIRAHERK/Forge",
           version: "v1.13.0",
+          screens: [
+            ["forge-today", "اليوم"],
+            ["forge-workout", "تمرين"],
+            ["forge-fuel", "الطعام"],
+            ["forge-progress", "الإنجاز"],
+            ["forge-habits", "العادات"],
+          ],
+          screensLabel: "شاشات Forge",
+          screenH: 933,
+          facts: [
+            ["85", "تمريناً"],
+            ["0", "حسابات أو إعلانات"],
+          ],
         },
+        {
+          id: "zakkirni",
+          status: "live",
+          meta: "تطبيق أندرويد · 2026",
+          title: "ذكّرني · Zakkirni",
+          tagline: "قائمة مهام تتحدث إليها بالعربية",
+          text: "اسمه السابق «مهامي الذكية». صمّمته لرجل أعمال مشغول كان يكتب مهامه على الورق ثم يرميها. يقول ما عليه فعله بأي لهجة عربية، فيصنّفه Gemini مع تذكير وتكرار، ويقرأ التطبيق ما فهمه ولا يحفظ إلا بموافقته. يسأله كيف جرت الأمور، ويحفظ كل تغيير، ويجيب عن أسئلة مثل: «متى آخر مرة كلمت أحمد؟» وما يقوله دون إنترنت يُحفظ ويُضاف فور عودة الاتصال.",
+          stats: [
+            ["9", "حالات للمهام تطابق الواقع"],
+            ["3", "مراجعات: صباحية ومسائية وأسبوعية"],
+            ["1", "طلب واحد إلى Gemini لكل أمر صوتي"],
+          ],
+          tags: [
+            "Kotlin",
+            "Jetpack Compose",
+            "Gemini API",
+            "Room",
+            "Speech recognition",
+          ],
+          links: [
+            {
+              label: "تحميل لأندرويد",
+              href: LINKS.zakkirniRelease,
+              kind: "download",
+            },
+            { label: "الموقع", href: LINKS.zakkirniSite, kind: "site" },
+            { label: "الكود", href: LINKS.zakkirniRepo, kind: "code" },
+          ],
+          releaseRepo: "KIRAHERK/Zakkirni",
+          version: "v0.5.3",
+          screens: [
+            ["zakkirni-today", "اليوم"],
+            ["zakkirni-listening", "تكلّم"],
+            ["zakkirni-confirm", "التأكيد"],
+            ["zakkirni-history", "السجل"],
+            ["zakkirni-assistant", "المساعد"],
+          ],
+          screensLabel: "شاشات ذكّرني",
+          screenH: 903,
+          facts: [
+            ["9", "حالات للمهام"],
+            ["3", "مراجعات يومية وأسبوعية"],
+          ],
+        },
+        {
+          id: "pegasus",
+          status: "live",
+          meta: "تطبيق أندرويد · 2026",
+          title: "Pegasus",
+          tagline: "مشغّل موسيقى مجاني تضيء كلماته مع الغناء",
+          text: "يشغّل الأغاني الموجودة على هاتفك ويجد أي أغنية على الإنترنت. تضيء الكلمات كلمة بكلمة فوق ألوان الغلاف نفسه، والأغاني بلغات أخرى تظهر تحت كل سطر منها ترجمة إنجليزية. الخلط الذكي يضيف أغاني تشبه أغانيك، والأغاني التي سمعتها تبقى على الهاتف للاستماع دون إنترنت، وفي كل ديسمبر يصنع لك ملخّص سنتك الموسيقية على الهاتف نفسه. مجاني، بلا حساب ولا إعلانات.",
+          stats: [
+            ["1 GB", "من الأغاني المسموعة تُحفظ للاستماع دون إنترنت"],
+            ["0", "حسابات أو إعلانات"],
+          ],
+          tags: ["Android", "Synced lyrics", "Offline cache"],
+          links: [
+            {
+              label: "تحميل لأندرويد",
+              href: LINKS.pegasusApk,
+              kind: "download",
+            },
+            { label: "الموقع", href: LINKS.pegasusSite, kind: "site" },
+            { label: "الإصدارات", href: LINKS.pegasusRepo, kind: "code" },
+          ],
+          releaseRepo: "KIRAHERK/Pegasus-Free-Online-Music-Player",
+          version: "v1.0.41",
+          screens: [
+            ["pegasus-lyrics", "الكلمات"],
+            ["pegasus-queue", "الخلط الذكي"],
+            ["pegasus-recap", "سنتك"],
+            ["pegasus-minutes", "الدقائق"],
+          ],
+          screensLabel: "شاشات Pegasus",
+          screenH: 876,
+          facts: [
+            ["1 GB", "للاستماع دون إنترنت"],
+            ["0", "حسابات أو إعلانات"],
+          ],
+        },
+      ],
+    },
+    work: {
+      eyebrow: "01 · الأعمال",
+      title: "أبرز الأعمال",
+      intro:
+        "رؤية حاسوبية لحظية في كاميرات المدارس، وذكاء اصطناعي يقرأ العربية دون إنترنت، ونظام كامل للبيع والتوصيل.",
+      released: "منشور",
+      building: "قيد التطوير",
+      latest: "آخر إصدار",
+      projects: [
         {
           id: "fight",
           status: "live",
@@ -747,29 +940,6 @@ export const content: Record<Lang, Content> = {
           flagTone: "neutral",
           note: "صمّمته وطوّرته بمبادرة شخصية لشركة سورية لإنتاج زيت الزيتون، ولم يُعتمد. أخفيت العلامة التجارية لأسباب قانونية، والشاشات ببيانات تجريبية.",
         },
-        {
-          id: "todo",
-          status: "building",
-          meta: "تطبيق أندرويد · 2026",
-          title: "مهامي الذكية",
-          tagline: "قائمة مهام تتحدث إليها بالعربية",
-          text: "صمّمته لرجل أعمال مشغول كان يكتب مهامه على الورق. يضغط زراً واحداً ويتكلم بأي لهجة عربية، فيحوّل Gemini كلامه إلى مهمة مع تصنيف وتذكير وتكرار، ويقرأ التطبيق ما فهمه قبل الحفظ. كل تغيير محفوظ، فيستطيع أن يسأل: «متى اتصلت بأحمد آخر مرة؟»",
-          stats: [],
-          tags: [
-            "Kotlin",
-            "Jetpack Compose",
-            "Gemini API",
-            "Room",
-            "Speech recognition",
-          ],
-          links: [
-            { label: "آخر إصدار", href: LINKS.todoRelease, kind: "download" },
-            { label: "الكود", href: LINKS.todoRepo, kind: "code" },
-          ],
-          releaseRepo: "KIRAHERK/Smart-To-Do",
-          version: "v0.2.4",
-          note: "ما زال قيد التطوير: الميزات والشاشات تتغير.",
-        },
       ],
       moreTitle: "مشاريع أخرى",
       more: [
@@ -794,14 +964,6 @@ export const content: Record<Lang, Content> = {
       ],
     },
     visuals: {
-      forgeScreens: [
-        ["forge-today", "اليوم"],
-        ["forge-workout", "تمرين"],
-        ["forge-fuel", "الطعام"],
-        ["forge-progress", "الإنجاز"],
-        ["forge-habits", "العادات"],
-      ],
-      forgeScreensLabel: "شاشات Forge",
       fightStepsTitle: "كيف يقرر",
       fightSteps: [
         "إطار الكاميرا",
@@ -826,13 +988,6 @@ export const content: Record<Lang, Content> = {
         llm: ["نموذج لغوي محلي", "command-r7b-arabic"],
         out: ["امتحان Word", "مع مفتاح الإجابات"],
       },
-      todoScreens: [
-        ["todo-today", "اليوم"],
-        ["todo-listening", "الاستماع"],
-        ["todo-confirm", "التأكيد"],
-        ["todo-task", "المهمة"],
-      ],
-      todoScreensLabel: "شاشات مهامي الذكية",
       journey: {
         title: "طلب واحد عبر التطبيقات الثلاثة",
         steps: [
@@ -907,9 +1062,9 @@ export const content: Record<Lang, Content> = {
           "تطبيق أندرويد بالعربية والإنجليزية يحدّث نفسه.",
         ],
         [
-          "الآن",
-          "أعمل على مهامي الذكية",
-          "تطبيق مهام بالعربية يعتمد على الصوت.",
+          "2026",
+          "إطلاق ذكّرني وPegasus",
+          "تطبيق مهام صوتي بالعربية، ومشغّل موسيقى مجاني بكلمات متزامنة.",
         ],
         [
           "الآن",

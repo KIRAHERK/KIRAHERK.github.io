@@ -19,18 +19,24 @@ function Caption({ children }: { children: ReactNode }) {
 
 /* ------------------------------ Phone frame ------------------------------ */
 
-function Phone({
+export function Phone({
   children,
   className = "",
+  ratio = 390 / 844,
 }: {
   children: ReactNode;
   className?: string;
+  /** Width over height of the screenshot inside. */
+  ratio?: number;
 }) {
   return (
     <div
-      className={`relative aspect-[9/19.5] rounded-[2.1rem] bg-[#1a1a1a] p-[6px] shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_30px_60px_-30px_rgb(0_0_0/0.9)] ${className}`}
+      className={`relative rounded-[1.05rem] bg-[#1a1a1a] p-[5px] shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_30px_60px_-30px_rgb(0_0_0/0.9)] ${className}`}
     >
-      <div className="relative h-full w-full overflow-hidden rounded-[1.7rem] bg-black">
+      <div
+        style={{ aspectRatio: ratio }}
+        className="relative w-full overflow-hidden rounded-[0.75rem] bg-black"
+      >
         {children}
       </div>
     </div>
@@ -55,7 +61,7 @@ export function PhoneShowcase({
   const [cur, setCur] = useState(screens[0]?.[0] ?? "");
   return (
     <div className="flex flex-col items-center gap-5">
-      <Phone className="w-[210px] sm:w-[230px]">
+      <Phone className="w-[210px] sm:w-[230px]" ratio={420 / height}>
         {screens.map(([file, name]) => (
           <img
             key={file}
@@ -254,7 +260,7 @@ type JourneyStep = { label: string; title: string; text: string; alt: string };
 
 const STEP_MS = 4500;
 const SHOT =
-  "block h-auto w-full rounded-xl shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_30px_60px_-30px_rgb(0_0_0/0.9)]";
+  "block h-auto w-full rounded-lg shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_30px_60px_-30px_rgb(0_0_0/0.9)]";
 
 function JourneyStage({
   k,

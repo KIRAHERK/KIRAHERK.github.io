@@ -1,13 +1,21 @@
 import { Link } from "@tanstack/react-router";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useScroll, useSpring } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "motion/react";
 import {
   ArrowDown,
   BrainCircuit,
   Check,
+  ChevronDown,
   CircleCheck,
   Copy,
   Download,
+  ExternalLink,
   Github,
   Languages,
   Linkedin,
@@ -24,6 +32,7 @@ import {
 } from "@/components/motion";
 import {
   OrderJourney,
+  Phone,
   Pipeline,
   PhoneShowcase,
   ResultBars,
@@ -47,7 +56,14 @@ import {
   type Project,
 } from "@/content";
 
-const SECTIONS = ["abilities", "work", "skills", "about", "contact"] as const;
+const SECTIONS = [
+  "abilities",
+  "apps",
+  "work",
+  "skills",
+  "about",
+  "contact",
+] as const;
 
 const ABILITY_ICON: Record<Ability["icon"], typeof ScanEye> = {
   vision: ScanEye,
@@ -93,6 +109,7 @@ export function Portfolio({ lang }: { lang: Lang }) {
       <main id="main">
         <Hero t={t} rtl={rtl} />
         <Abilities t={t} />
+        <Apps t={t} lang={lang} />
         <Work t={t} lang={lang} />
         <Skills t={t} />
         <About t={t} />
@@ -140,7 +157,7 @@ function Nav({
 
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-6">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-line bg-bg/70 shadow-[0_8px_32px_-12px_rgb(0_0_0/0.8)] backdrop-blur-xl md:rounded-full">
+      <div className="relative mx-auto max-w-[84rem] overflow-hidden rounded-2xl border border-line bg-bg/70 shadow-[0_8px_32px_-12px_rgb(0_0_0/0.8)] backdrop-blur-xl md:rounded-full">
         <div className="flex h-14 items-center justify-between gap-3 ps-3 pe-2 sm:ps-4">
           <a
             href="#top"
@@ -230,7 +247,7 @@ function Hero({ t, rtl }: { t: Content; rtl: boolean }) {
       />
       <Spotlight />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+      <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <Reveal className="min-w-0">
           <Line i={0}>
             <p className="inline-flex items-center gap-2.5 rounded-full border border-brand/25 bg-brand/[0.07] px-3.5 py-1.5 text-[13px] text-brand">
@@ -320,7 +337,7 @@ function Hero({ t, rtl }: { t: Content; rtl: boolean }) {
       </div>
 
       {/* Headline numbers: each rolls into place (Transitions.dev spinning counter). */}
-      <div className="relative mx-auto max-w-6xl px-5 pb-8 pt-16 sm:px-8 sm:pt-20">
+      <div className="relative mx-auto max-w-[84rem] px-5 pb-8 pt-16 sm:px-8 sm:pt-20">
         <Reveal
           as="ul"
           className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4"
@@ -359,7 +376,7 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="relative mx-auto max-w-6xl scroll-mt-28 px-5 pt-24 sm:px-8 sm:pt-32"
+      className="relative mx-auto max-w-[84rem] scroll-mt-28 px-5 pt-24 sm:px-8 sm:pt-32"
     >
       <Reveal className="mb-12 max-w-[44rem]">
         <Line i={0} as="h2">
@@ -440,9 +457,7 @@ function Abilities({ t }: { t: Content }) {
                       </li>
                     ))}
                   </ul>
-                  <LearnMore href={`#p-${it.project}`}>
-                    {a.seeProject}
-                  </LearnMore>
+                  <LearnMore href={`#${it.target}`}>{a.seeProject}</LearnMore>
                 </div>
               </Line>
             </Reveal>
@@ -453,19 +468,227 @@ function Abilities({ t }: { t: Content }) {
   );
 }
 
+/* ---------------------------------- Apps --------------------------------- */
+
+/** The released Android apps side by side; "Details" opens the full card. */
+function Apps({ t, lang }: { t: Content; lang: Lang }) {
+  const a = t.apps;
+  const [open, setOpen] = useState<string | null>(null);
+  const reduce = useReducedMotion();
+  const panel = useRef<HTMLDivElement>(null);
+  const shown = a.projects.find((p) => p.id === open);
+
+  const toggle = (id: string) => {
+    const next = open === id ? null : id;
+    setOpen(next);
+    if (next)
+      window.setTimeout(
+        () =>
+          panel.current?.scrollIntoView({
+            behavior: reduce ? "auto" : "smooth",
+            block: "start",
+          }),
+        80,
+      );
+  };
+
+  return (
+    <Section id="apps" title={a.title} intro={a.intro}>
+      <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
+        {a.projects.map((p) => (
+          <AppCard
+            key={p.id}
+            p={p}
+            t={t}
+            lang={lang}
+            open={open === p.id}
+            onDetails={() => toggle(p.id)}
+          />
+        ))}
+      </div>
+      <div ref={panel} className="scroll-mt-28">
+        <AnimatePresence initial={false} mode="wait">
+          {shown && (
+            <motion.div
+              key={shown.id}
+              id="app-details"
+              initial={reduce ? false : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="pt-6">
+                <ProjectCard p={shown} t={t} lang={lang} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </Section>
+  );
+}
+
+const FAN = [
+  "z-0 w-[27%] translate-y-3 -rotate-[5deg] rtl:rotate-[5deg]",
+  "z-10 w-[32%]",
+  "z-0 w-[27%] translate-y-3 rotate-[5deg] rtl:-rotate-[5deg]",
+];
+
+function AppCard({
+  p,
+  t,
+  lang,
+  open,
+  onDetails,
+}: {
+  p: Project;
+  t: Content;
+  lang: Lang;
+  open: boolean;
+  onDetails: () => void;
+}) {
+  const release = useLatestRelease(p.releaseRepo);
+  const version = release?.tag ?? p.version;
+  const screens = p.screens ?? [];
+  // Centre phone is the app's main screen; the next two flank it.
+  const fan = [screens[1], screens[0], screens[2]];
+  const download = p.links.find((l) => l.kind === "download");
+  const site = p.links.find((l) => l.kind === "site");
+
+  return (
+    <Reveal
+      as="article"
+      className="relative flex w-[86%] shrink-0 snap-center flex-col rounded-3xl border border-line bg-surface p-6 sm:w-[60%] sm:p-7 lg:w-auto"
+    >
+      <Glow />
+      <Line i={0}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Pill tone="brand">{t.work.released}</Pill>
+          {version && (
+            <span className="font-mono text-[12.5px] text-faint">
+              <span dir="ltr">{version}</span>
+              {release && <> · {timeAgo(release.at, lang)}</>}
+            </span>
+          )}
+        </div>
+      </Line>
+      <Line i={1} as="h3">
+        <span className="mt-5 block text-[26px] font-semibold leading-[1.15] tracking-[-0.03em]">
+          {p.title}
+        </span>
+      </Line>
+      <Line i={2} as="p">
+        <span className="mt-1.5 block text-[15px] font-medium leading-[1.5] text-brand/90 lg:min-h-[3em]">
+          {p.tagline}
+        </span>
+      </Line>
+      <Line i={3}>
+        <div
+          className="mt-7 flex items-start justify-center gap-[2%]"
+          dir="ltr"
+          aria-hidden="true"
+        >
+          {fan.map((sc, k) =>
+            sc ? (
+              <Phone
+                key={sc[0]}
+                ratio={420 / (p.screenH ?? 933)}
+                className={`shrink-0 ${FAN[k]}`}
+              >
+                <img
+                  src={`/work/${sc[0]}.webp`}
+                  alt=""
+                  width={420}
+                  height={p.screenH ?? 933}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover object-top"
+                />
+              </Phone>
+            ) : null,
+          )}
+        </div>
+      </Line>
+      {p.facts && (
+        <Line i={4} className="mt-auto">
+          <dl className="mt-7 flex gap-8">
+            {p.facts.map(([v, l]) => (
+              <div key={l}>
+                <dt className="sr-only">{l}</dt>
+                <dd>
+                  <Reel
+                    value={v}
+                    className="block text-[22px] font-semibold leading-none tracking-[-0.03em] rtl:text-right"
+                  />
+                  <span
+                    className="mt-1.5 block text-[13px] text-soft"
+                    aria-hidden="true"
+                  >
+                    {l}
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Line>
+      )}
+      <Line i={5} className={p.facts ? "" : "mt-auto"}>
+        <div className="grid grid-cols-2 gap-2 pt-7">
+          {download && (
+            <a
+              href={download.href}
+              className="btn btn-brand justify-center !px-3"
+            >
+              <Download size={16} aria-hidden="true" className="shrink-0" />
+              {t.apps.download}
+            </a>
+          )}
+          {site && (
+            <a
+              href={site.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-ghost justify-center !px-3"
+            >
+              {t.apps.website}
+              <ExternalLink size={14} aria-hidden="true" className="shrink-0" />
+            </a>
+          )}
+          <button
+            type="button"
+            className="btn btn-ghost col-span-2 justify-center"
+            aria-expanded={open}
+            aria-controls="app-details"
+            onClick={onDetails}
+          >
+            {open ? t.apps.hide : t.apps.details}
+            <ChevronDown
+              size={15}
+              aria-hidden="true"
+              className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+            />
+          </button>
+        </div>
+      </Line>
+    </Reveal>
+  );
+}
+
 /* --------------------------------- Work ---------------------------------- */
 
 function visualsFor(p: Project, t: Content, lang: Lang): ReactNode {
   const v = t.visuals;
+  if (p.screens)
+    return (
+      <PhoneShowcase
+        app={p.title}
+        screens={p.screens}
+        label={p.screensLabel ?? p.title}
+        height={p.screenH ?? 933}
+      />
+    );
   switch (p.id) {
-    case "forge":
-      return (
-        <PhoneShowcase
-          app={p.title}
-          screens={v.forgeScreens}
-          label={v.forgeScreensLabel}
-        />
-      );
     case "fight":
       return (
         <div className="space-y-4">
@@ -487,15 +710,8 @@ function visualsFor(p: Project, t: Content, lang: Lang): ReactNode {
           lang={lang}
         />
       );
-    case "todo":
-      return (
-        <PhoneShowcase
-          app={p.title}
-          screens={v.todoScreens}
-          label={v.todoScreensLabel}
-          height={903}
-        />
-      );
+    default:
+      return null;
   }
 }
 
@@ -669,7 +885,7 @@ function ProjectCard({ p, t, lang }: { p: Project; t: Content; lang: Lang }) {
             <Line i={7}>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                 {p.links.map((l) =>
-                  l.kind === "download" && p.id === "forge" ? (
+                  l.kind === "download" && p.screens ? (
                     <a key={l.href} href={l.href} className="btn btn-brand">
                       <Download size={16} aria-hidden="true" />
                       {l.label}
@@ -685,7 +901,7 @@ function ProjectCard({ p, t, lang }: { p: Project; t: Content; lang: Lang }) {
           )}
         </div>
         <div className={`min-w-0 ${wide ? "mt-10" : ""}`}>
-          {p.id === "forge" ? (
+          {p.screens ? (
             <div className="flex justify-center">{visual}</div>
           ) : (
             visual
@@ -792,7 +1008,7 @@ function Contact({ t }: { t: Content }) {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="mx-auto max-w-6xl scroll-mt-28 px-5 pb-10 pt-24 sm:px-8 sm:pt-32"
+      className="mx-auto max-w-[84rem] scroll-mt-28 px-5 pb-10 pt-24 sm:px-8 sm:pt-32"
     >
       <div className="relative overflow-hidden rounded-3xl border border-line bg-surface px-6 py-20 text-center sm:px-12 sm:py-28">
         <BackgroundBeams />
