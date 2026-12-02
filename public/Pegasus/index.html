@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pegasus · Free music player for Android</title>
-<meta name="description" content="Pegasus is a free Android music player: the songs on your phone and any song online, with lyrics that light up word by word, translations, downloads and tidy names and covers.">
+<meta name="description" content="Pegasus is a free Android music player: the songs on your phone and any song online, with lyrics that light up word by word, translations, animated covers, smart shuffle, offline listening and your year in music.">
 <meta name="theme-color" content="#0b0d14">
 <meta property="og:title" content="Pegasus · Free music player for Android">
 <meta property="og:description" content="Your phone's music and any song online, with lyrics that light up word by word. Free, no account.">
-<meta property="og:image" content="https://kiraherk.github.io/Pegasus/assets/full-player-cover.webp">
+<meta property="og:image" content="https://kiraherk.github.io/Pegasus/assets/player-now-playing.webp">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -141,7 +141,7 @@
     border-radius: 44px; padding: 10px; background: #05060a;
     box-shadow: 0 0 0 1px #262c40, 0 40px 80px -30px rgba(0, 0, 0, 0.9);
   }
-  .screen { position: relative; border-radius: 34px; overflow: hidden; aspect-ratio: 600 / 1301; background: var(--raise); }
+  .screen { position: relative; border-radius: 34px; overflow: hidden; aspect-ratio: 900 / 1878; background: var(--raise); }
   .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* The new screen slides up over the old one; the old one is then hidden. */
   .screen img:not(.on) { visibility: hidden; }
@@ -149,6 +149,18 @@
   .screen img.enter { animation: rise .7s var(--ease-out); }
   @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
   .caption { text-align: center; color: var(--ink-3); font-size: 13px; margin-top: 14px; }
+
+  /* ---------- Sideways ---------- */
+  .sideways { border-top: 1px solid var(--line); padding: 64px 0 56px; }
+  .sideways h2 { font: 800 clamp(28px, 3.4vw, 40px)/1.1 var(--display); letter-spacing: -0.025em; margin: 0 0 8px; }
+  .sideways > .wrap > p { color: var(--ink-2); margin: 0 0 32px; max-width: 60ch; }
+  .wide-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 28px); list-style: none; margin: 0; padding: 0; }
+  .wide-shots figure { margin: 0; }
+  .wide-shots img { width: 100%; aspect-ratio: 2000 / 872; object-fit: cover; border-radius: 22px; box-shadow: 0 0 0 1px #262c40, 0 30px 60px -30px rgba(0, 0, 0, 0.9); }
+  .wide-shots figcaption { margin-top: 12px; }
+  .wide-shots b { display: block; font-weight: 600; }
+  .wide-shots span { color: var(--ink-2); font-size: 15px; }
+  @media (max-width: 760px) { .wide-shots { grid-template-columns: 1fr; } }
 
   /* ---------- Installing ---------- */
   .install { border-top: 1px solid var(--line); padding: 64px 0 40px; }
@@ -180,7 +192,7 @@
     .time { display: none; }
     .more p { padding: 0 12px 18px 48px; }
     .more ul { padding: 0 12px 18px 64px; }
-    .shot-inline { margin-left: 48px; width: min(240px, calc(100% - 60px)); border-radius: 24px; aspect-ratio: 600 / 1100; object-fit: cover; object-position: center bottom; max-height: 62svh; }
+    .shot-inline { margin-left: 48px; width: min(240px, calc(100% - 60px)); border-radius: 24px; aspect-ratio: 900 / 1650; object-fit: cover; object-position: center bottom; max-height: 62svh; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -219,93 +231,101 @@
         <span>7 tracks</span>
       </div>
       <ol class="queue">
-        <li class="track open" style="--tint:#3e2f6b" data-shot="assets/full-player-cover.webp" data-alt="The Pegasus player with the album cover, controls and audio quality">
-          <button class="row" aria-expanded="true" aria-controls="t7">
+        <li class="track open" style="--tint:#2c4a63" data-shot="assets/player-now-playing.webp" data-alt="The Pegasus player in the colours of the song's cover, with the audio quality">
+          <button class="row" aria-expanded="true" aria-controls="t1">
             <span class="no"><span>1</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>
             <span class="name"><b>In the colours of every song</b><small>The player, the equalizer, the sleep timer</small></span>
             <span class="time">3:40</span>
             <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <div class="more" id="t7"><div>
-            <p>An equalizer with presets, bass boost, crossfade between songs, even volume across songs, skip silence and a sleep timer. The player takes its colours from each cover, and you can pick red, green, blue, purple or pink for the rest of the app.</p>
-            <img class="shot-inline" src="assets/full-player-cover.webp" alt="The Pegasus player with the album cover, controls and audio quality" width="600" height="1301" loading="lazy">
+          <div class="more" id="t1"><div>
+            <p>The player takes its colours from each cover and shows the real audio quality of every song. An equalizer with presets, bass boost, crossfade between songs, even volume, skip silence and a sleep timer. Pick red, green, blue, purple or pink for the rest of the app.</p>
+            <img class="shot-inline" src="assets/player-now-playing.webp" alt="The Pegasus player in the colours of the song's cover, with the audio quality" width="900" height="1878" loading="lazy">
           </div></div>
         </li>
-        <li class="track" style="--tint:#2c4a63" data-shot="assets/lyrics-word-by-word.webp" data-alt="Pegasus lyrics: the line being sung, lit word by word">
-          <button class="row" aria-expanded="false" aria-controls="t1">
+        <li class="track" style="--tint:#3e2f6b" data-shot="assets/lyrics-full-screen.webp" data-alt="Full-screen lyrics over the album's animated cover">
+          <button class="row" aria-expanded="false" aria-controls="t2">
             <span class="no"><span>2</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>
             <span class="name"><b>Lyrics that light up</b><small>Word by word, as it's sung</small></span>
             <span class="time">3:12</span>
             <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <div class="more" id="t1"><div>
-            <p>Each word lifts and fills with light as the singer reaches it. When a song has no word timing, whole lines light up instead, and songs without timing still show their lyrics. Go full screen and the background moves with the cover's colours.</p>
-            <img class="shot-inline" src="assets/lyrics-word-by-word.webp" alt="Pegasus lyrics: the line being sung, lit word by word" width="600" height="1301" loading="lazy">
+          <div class="more" id="t2"><div>
+            <p>Each word fills with light as the singer reaches it. Go full screen and the lyrics glow over the cover's own colours, or over the album's animated cover when it has one. Songs without word timing light up line by line.</p>
+            <ul>
+              <li>If a song's lyrics come early or late, Lyrics timing in the &#8942; menu moves them, remembered for that song.</li>
+              <li>Arabic lyrics have their own font.</li>
+            </ul>
+            <img class="shot-inline" src="assets/lyrics-full-screen.webp" alt="Full-screen lyrics over the album's animated cover" width="900" height="1878" loading="lazy">
           </div></div>
         </li>
-        <li class="track" style="--tint:#3b3f7a" data-shot="assets/lyrics-translated.webp" data-alt="Japanese lyrics with an English translation under each line">
-          <button class="row" aria-expanded="false" aria-controls="t2">
+        <li class="track" style="--tint:#3b3f7a" data-shot="assets/lyrics-translated.webp" data-alt="Spanish lyrics with an English translation under each line">
+          <button class="row" aria-expanded="false" aria-controls="t3">
             <span class="no"><span>3</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>
             <span class="name"><b>Know what they're singing</b><small>Lyrics translated to English</small></span>
             <span class="time">2:58</span>
             <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <div class="more" id="t2"><div>
+          <div class="more" id="t3"><div>
             <p>Songs in Spanish, Korean, Japanese, French and more get an English line under each original line, slang included. One tap turns translations on or off. English and Arabic songs stay as they are.</p>
-            <img class="shot-inline" src="assets/lyrics-translated.webp" alt="Japanese lyrics with an English translation under each line" width="600" height="1301" loading="lazy">
+            <img class="shot-inline" src="assets/lyrics-translated.webp" alt="Spanish lyrics with an English translation under each line" width="900" height="1878" loading="lazy">
           </div></div>
         </li>
-        <li class="track" style="--tint:#1e3550" data-shot="assets/home.webp" data-alt="Pegasus home: quick picks and recently played with album covers, and Play a link">
-          <button class="row" aria-expanded="false" aria-controls="t3">
+        <li class="track" style="--tint:#1e3550" data-shot="assets/home.webp" data-alt="Pegasus home: quick picks and recently played">
+          <button class="row" aria-expanded="false" aria-controls="t4">
             <span class="no"><span>4</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>
             <span class="name"><b>Any song, online</b><small>Search, stream, paste a link</small></span>
             <span class="time">3:34</span>
             <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <div class="more" id="t3"><div>
+          <div class="more" id="t4"><div>
             <p>Search songs, albums, artists and playlists and play them straight away. Songs already on your phone come first, marked with a small phone.</p>
             <ul>
               <li>Share a YouTube, YouTube Music or Spotify link to Pegasus and it plays.</li>
               <li>Share a playlist link and it becomes your playlist.</li>
               <li>Each song you start gets its proper name, artist and cover.</li>
             </ul>
-            <img class="shot-inline" src="assets/home.webp" alt="Pegasus home: quick picks and recently played with album covers, and Play a link" width="600" height="1301" loading="lazy">
+            <img class="shot-inline" src="assets/home.webp" alt="Pegasus home: quick picks and recently played" width="900" height="1878" loading="lazy">
           </div></div>
         </li>
-        <li class="track" style="--tint:#1f4747" data-shot="assets/library.webp" data-alt="Pegasus library: songs, albums, artists, playlists and folders">
-          <button class="row" aria-expanded="false" aria-controls="t4">
-            <span class="no"><span>5</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>
-            <span class="name"><b>The music on your phone</b><small>Tidy at last</small></span>
-            <span class="time">2:47</span>
-            <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <div class="more" id="t4"><div>
-            <p>Songs, albums, artists, folders, liked songs and history, all in one library. "Clean up my music" fixes names like "03 - Artist - Song (Official Video) [Lyrics]", finds proper covers and hides extra copies. You check every change first, your files stay untouched, and you can undo it all.</p>
-            <img class="shot-inline" src="assets/library.webp" alt="Pegasus library: songs, albums, artists, playlists and folders" width="600" height="1301" loading="lazy">
-          </div></div>
-        </li>
-        <li class="track" style="--tint:#283463" data-shot="assets/playlist.webp" data-alt="A Pegasus playlist with shuffle and play buttons">
+        <li class="track" style="--tint:#1f4747" data-shot="assets/queue-smart-shuffle.webp" data-alt="The queue with smart shuffle suggestions marked with a star">
           <button class="row" aria-expanded="false" aria-controls="t5">
-            <span class="no"><span>6</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>
-            <span class="name"><b>Take it offline</b><small>Download a whole playlist</small></span>
+            <span class="no"><span>5</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>
+            <span class="name"><b>Smart shuffle</b><small>Songs like yours, mixed in</small></span>
             <span class="time">3:05</span>
             <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="more" id="t5"><div>
-            <p>Download one song or a whole album or playlist. It arrives in order, as its own playlist, saved as real music files in Music/Pegasus with name, artist and cover, so any music app can play them.</p>
-            <img class="shot-inline" src="assets/playlist.webp" alt="A Pegasus playlist with shuffle and play buttons" width="600" height="1301" loading="lazy">
+            <p>Tap shuffle twice for smart shuffle. Your songs stay shuffled, and a song like them (same artist, vibe and genre) is mixed in after every two of yours, marked with a star. Start another playlist and the suggestions follow it.</p>
+            <img class="shot-inline" src="assets/queue-smart-shuffle.webp" alt="The queue with smart shuffle suggestions marked with a star" width="900" height="1878" loading="lazy">
           </div></div>
         </li>
-        <li class="track" style="--tint:#1d5a3a" data-shot="assets/recap-1.webp" data-alt="Pegasus Recap: you listened for 170 minutes this month">
+        <li class="track" style="--tint:#283463" data-shot="assets/playlist-imported.webp" data-alt="A playlist imported from Spotify, ready to play">
           <button class="row" aria-expanded="false" aria-controls="t6">
-            <span class="no"><span>7</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>
-            <span class="name"><b>Your month in music</b><small>Recap</small></span>
-            <span class="time">2:21</span>
+            <span class="no"><span>6</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>
+            <span class="name"><b>Take it offline</b><small>Downloads, and the songs you played</small></span>
+            <span class="time">2:47</span>
             <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="more" id="t6"><div>
-            <p>Every month Pegasus puts together your top songs, artists and albums, the minutes you listened and your longest streak, as cards you tap through and share. It's worked out on your phone; nothing is sent anywhere.</p>
-            <img class="shot-inline" src="assets/recap-1.webp" alt="Pegasus Recap: you listened for 170 minutes this month" width="600" height="1301" loading="lazy">
+            <p>Download one song or a whole album or playlist, saved as real music files with name, artist and cover. Songs you've played stay on your phone too, so they play from History without the internet, and the next song is ready before it starts.</p>
+            <ul>
+              <li>Lyrics, covers and animated covers of songs you played show at once, even offline.</li>
+              <li>&ldquo;Clean up my music&rdquo; fixes messy names and covers, and you check every change first.</li>
+            </ul>
+            <img class="shot-inline" src="assets/playlist-imported.webp" alt="A playlist imported from Spotify, ready to play" width="900" height="1878" loading="lazy">
+          </div></div>
+        </li>
+        <li class="track" style="--tint:#5a1d4a" data-shot="assets/recap-year-top-songs.webp" data-alt="Your top songs of the year in Pegasus Recap">
+          <button class="row" aria-expanded="false" aria-controls="t7">
+            <span class="no"><span>7</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>
+            <span class="name"><b>Your year in music</b><small>Recap, Wrapped style</small></span>
+            <span class="time">2:21</span>
+            <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="more" id="t7"><div>
+            <p>Every December, your year as cards you tap through: minutes month by month, your top song and its biggest day, top songs and artists, genres, your listening personality, the artists you discovered, your seasons and a finale to share. Every month there's a Recap too. It's all worked out on your phone; nothing is sent anywhere.</p>
+            <img class="shot-inline" src="assets/recap-year-top-songs.webp" alt="Your top songs of the year in Pegasus Recap" width="900" height="1878" loading="lazy">
           </div></div>
         </li>
       </ol>
@@ -314,13 +334,26 @@
     <aside class="phone-side" aria-hidden="true">
       <div class="phone">
         <div class="screen">
-          <img class="on" src="assets/full-player-cover.webp" alt="" width="600" height="1301">
-          <img src="assets/full-player-cover.webp" alt="" width="600" height="1301">
+          <img class="on" src="assets/player-now-playing.webp" alt="" width="900" height="1878">
+          <img src="assets/player-now-playing.webp" alt="" width="900" height="1878">
         </div>
       </div>
-      <p class="caption">Real Pegasus screens, with sample songs</p>
+      <p class="caption">Real Pegasus screens, from a phone</p>
     </aside>
   </div>
+
+  <section class="sideways" aria-labelledby="sideways">
+    <div class="wrap">
+      <h2 id="sideways">Turn it sideways</h2>
+      <p>Turn your phone and Pegasus becomes a music screen: lyrics beside the cover, a player you can leave on your desk, and the whole app with a side bar. The status bar steps aside, and turning back keeps you where you were.</p>
+      <ul class="wide-shots">
+        <li><figure><img src="assets/land-lyrics-animated.webp" alt="Full-screen lyrics sideways beside the album's animated cover" width="2000" height="872" loading="lazy"><figcaption><b>Lyrics with the animated cover</b><span>The cover moves beside the lyrics, and the sung line stays in the middle.</span></figcaption></figure></li>
+        <li><figure><img src="assets/land-lyrics.webp" alt="Full-screen lyrics sideways, the sung line lighting up word by word" width="2000" height="872" loading="lazy"><figcaption><b>A clean lyrics screen</b><span>Just the cover, the song and the lyrics. A tap brings the controls up from under the cover.</span></figcaption></figure></li>
+        <li><figure><img src="assets/land-player.webp" alt="The Pegasus player sideways" width="2000" height="872" loading="lazy"><figcaption><b>A remote for your desk</b><span>The player uses the whole screen, with the same space on every side.</span></figcaption></figure></li>
+        <li><figure><img src="assets/land-home.webp" alt="Pegasus home sideways with the side bar and the playing song" width="2000" height="872" loading="lazy"><figcaption><b>The whole app, sideways</b><span>Home, Search and Library get a side bar with the playing song, and pages use the whole screen.</span></figcaption></figure></li>
+      </ul>
+    </div>
+  </section>
 
   <section class="install" aria-labelledby="install">
     <div class="wrap">
